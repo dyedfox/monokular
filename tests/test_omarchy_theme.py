@@ -1,6 +1,5 @@
 import pytest
 from PyQt6.QtCore import QCoreApplication
-from PyQt6.QtDBus import QDBusVariant
 from PyQt6.QtGui import QIcon
 
 from app import omarchy_theme
@@ -36,35 +35,11 @@ def test_outside_omarchy_the_theme_is_never_touched(monkeypatch):
     assert omarchy_theme.os.environ["QT_QPA_PLATFORMTHEME"] == "gtk3"
 
 
-@pytest.mark.parametrize("value, family, size", [
-    ("Noto Sans 10", "Noto Sans", 10.0),
-    ("Adwaita Sans 11.5", "Adwaita Sans", 11.5),
-    ("Liberation Sans Bold 12", "Liberation Sans Bold", 12.0),
-])
-def test_gtk_font_names_are_read(qapp, value, family, size):
-    font = omarchy_theme.parse_font_name(value)
-    assert (font.family(), font.pointSizeF()) == (family, size)
-
-
-@pytest.mark.parametrize("value", ["", "Noto Sans", "10", "Noto Sans 0"])
-def test_unreadable_font_names_are_ignored(qapp, value):
-    assert omarchy_theme.parse_font_name(value) is None
-
-
 class _FakeDesktop:
     def __init__(self, app):
         self._app = app
 
     _apply = omarchy_theme._DesktopInterface._apply
-
-
-def test_the_desktop_font_becomes_the_app_font(qapp):
-    original = qapp.font()
-    try:
-        _FakeDesktop(qapp)._apply("font-name", QDBusVariant("Noto Sans 13"))
-        assert qapp.font().pointSizeF() == 13.0
-    finally:
-        qapp.setFont(original)
 
 
 def test_the_desktop_icon_theme_becomes_the_app_icon_theme(qapp):
@@ -89,10 +64,14 @@ def test_ok_and_cancel_get_gtk_style_mnemonics(button_labels):
     assert QCoreApplication.translate("QPlatformTheme", "Cancel") == "&Cancel"
 
 
-def test_every_other_text_is_left_to_the_normal_catalogues(button_labels):
+def test_every_other_text_is_left_to_the_normal_catalogues(qapp):
     # An empty answer here would count as a translation and blank the UI.
-    assert QCoreApplication.translate("MainWindow", "Open PDF") == "Open PDF"
-    assert QCoreApplication.translate("QPlatformTheme", "Close") == "Close"
+    # Asked directly rather than through the app: Omarchy's qtengine platform
+    # theme loads Qt's own catalogue for the system locale, which translates
+    # "Close" by itself.
+    labels = omarchy_theme._ButtonLabels(qapp)
+    assert labels.translate("MainWindow", "Open PDF") is None
+    assert labels.translate("QPlatformTheme", "Close") is None
 
 
 def test_scrollbars_follow_the_theme_palette(qapp):

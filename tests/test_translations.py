@@ -2,14 +2,17 @@ import os
 import xml.etree.ElementTree as ET
 
 import pytest
-from PyQt6.QtCore import QTranslator
+from PyQt6.QtCore import Qt, QTranslator
 
 from app import i18n
 
-# The set shipped by Dyedfox Radio, which Monokular deliberately matches.
+# Every language Omarchy ships (its default/i18n/locales.json, minus English),
+# the same set Dyedfox Radio ships.
 EXPECTED = [
-    "bg", "ca", "cs", "da", "de", "el", "es", "et", "fi", "fr", "hr", "hu",
-    "it", "lt", "lv", "nb", "nl", "pl", "pt", "ro", "sk", "sl", "sr", "sv", "uk",
+    "ar", "bg", "bn", "ca", "cs", "da", "de", "el", "es", "et", "fa", "fi", "fil",
+    "fr", "ga", "he", "hi", "hr", "hu", "id", "is", "it", "ja", "ko", "lt", "lv", "ms",
+    "nb", "nl", "pl", "pt", "pt_BR", "ro", "ru", "si", "sk", "sl", "sr", "sv", "sw",
+    "ta", "th", "tr", "uk", "ur", "uz", "vi", "zh_CN", "zh_TW",
 ]
 
 
@@ -28,7 +31,7 @@ def messages(lang):
             yield name, message
 
 
-def test_the_language_list_matches_dyedfox_radio():
+def test_the_language_list_covers_every_omarchy_language():
     assert i18n.LANGUAGES == EXPECTED
 
 
@@ -93,8 +96,8 @@ def test_an_unsupported_locale_loads_nothing(qapp):
     assert translator.load("monokular_zz_ZZ", i18n.translations_dir()) is False
 
 
-def test_installing_a_translator_reports_the_language_it_used(qapp):
-    assert i18n.install_translator(qapp, "uk_UA") == "uk"
+def test_installing_a_translator_reports_the_language_it_used(clean_app):
+    assert i18n.install_translator(clean_app, "uk_UA") == "uk"
 
 
 def test_installing_a_translator_for_an_unknown_locale_reports_nothing(qapp):
@@ -149,3 +152,40 @@ def test_the_package_build_compiles_catalogues_from_source():
     assert "lrelease6" in text, "build() must compile the catalogues"
     assert "translations/*.ts" in text, "build() must read the .ts sources"
     assert "/translations" in text, "package() must install the catalogues"
+
+
+@pytest.fixture
+def clean_app(qapp):
+    """Undo install_translator() after a test, so no language leaks into others."""
+    yield qapp
+    translator = getattr(qapp, "_monokular_translator", None)
+    if translator is not None:
+        qapp.removeTranslator(translator)
+        del qapp._monokular_translator
+    qapp.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
+
+
+@pytest.mark.parametrize("locale_name", ["ar_AE", "he_IL", "fa_IR", "ur_PK"])
+def test_right_to_left_languages_mirror_the_layout(clean_app, locale_name):
+    assert i18n.install_translator(clean_app, locale_name) is not None
+    assert clean_app.layoutDirection() == Qt.LayoutDirection.RightToLeft
+
+
+def test_left_to_right_languages_keep_the_layout(clean_app):
+    i18n.install_translator(clean_app, "ar_AE")
+    i18n.install_translator(clean_app, "ja_JP")
+    assert clean_app.layoutDirection() == Qt.LayoutDirection.LeftToRight
+
+
+def test_a_new_language_replaces_the_previous_one(clean_app):
+    i18n.install_translator(clean_app, "ru_RU")
+    i18n.install_translator(clean_app, "de_DE")
+    assert clean_app.translate("MainWindow", "Open PDF") != "Открыть PDF"
+
+
+@pytest.mark.parametrize("locale_name, lang", [
+    ("pt_BR", "pt_BR"), ("pt_PT", "pt"), ("es_MX", "es"), ("nb_NO", "nb"),
+    ("zh_CN", "zh_CN"), ("zh_TW", "zh_TW"), ("fil_PH", "fil"), ("ca_AD", "ca"),
+])
+def test_every_omarchy_locale_finds_its_catalogue(clean_app, locale_name, lang):
+    assert i18n.install_translator(clean_app, locale_name) == lang

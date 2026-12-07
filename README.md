@@ -44,8 +44,10 @@ Configure export format, quality, PPI, naming, and more.
 - Remembers main and preview window sizes between sessions
 - In the preview, the mouse wheel can scroll the page, zoom, or turn pages
   (chosen in Settings)
-- On Omarchy, follows the current theme live and uses its Nerd Font icons
-- Available in 25 languages, following your system locale
+- On Omarchy, follows the current theme live, uses its UI font and text size
+  (`omarchy display text size`) and its Nerd Font icons
+- Available in every language Omarchy ships (49 besides English), following
+  your system locale
 
 ## Keyboard Shortcuts
 
@@ -147,11 +149,22 @@ Edit `Exec` and `Icon` paths in the desktop file to point to your local install.
 
 ## Translations
 
-Monokular follows your system locale and ships 25 languages: Bulgarian,
-Catalan, Croatian, Czech, Danish, Dutch, Estonian, Finnish, French, German,
-Greek, Hungarian, Italian, Latvian, Lithuanian, Norwegian Bokmål, Polish,
-Portuguese, Romanian, Serbian, Slovak, Slovenian, Spanish, Swedish and
-Ukrainian. If no catalogue matches your locale the interface stays in English.
+Monokular follows your system locale and ships every language Omarchy does,
+49 besides English: Arabic, Bengali, Bulgarian, Catalan, Chinese (Simplified),
+Chinese (Traditional), Croatian, Czech, Danish, Dutch, Estonian, Filipino,
+Finnish, French, German, Greek, Hebrew, Hindi, Hungarian, Icelandic,
+Indonesian, Irish, Italian, Japanese, Korean, Latvian, Lithuanian, Malay,
+Norwegian Bokmål, Persian, Polish, Portuguese, Portuguese (Brazil), Romanian,
+Russian, Serbian, Sinhala, Slovak, Slovenian, Spanish, Swahili, Swedish,
+Tamil, Thai, Turkish, Ukrainian, Urdu, Uzbek and Vietnamese. Spanish (Mexico)
+uses Spanish. Arabic, Hebrew, Persian and Urdu use a right-to-left layout. If
+no catalogue matches your locale the interface stays in English.
+
+Arabic, Bengali, Chinese (both), Filipino, Hebrew, Hindi, Icelandic,
+Indonesian, Irish, Japanese, Korean, Malay, Persian, Portuguese (Brazil),
+Russian, Sinhala, Swahili, Tamil, Thai, Turkish, Urdu, Uzbek and Vietnamese
+were machine-generated and have **not** been reviewed by a native speaker;
+corrections are welcome.
 
 To add or correct a language, see [translations/TRANSLATING.md](translations/TRANSLATING.md).
 

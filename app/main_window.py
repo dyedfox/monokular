@@ -1,6 +1,6 @@
 import os
 
-from PyQt6.QtCore import QSettings, QSize, Qt, QTimer
+from PyQt6.QtCore import QEvent, QSettings, QSize, Qt, QTimer
 from PyQt6.QtGui import QIcon, QKeySequence, QShortcut
 from PyQt6.QtWidgets import (
     QFileDialog,
@@ -17,6 +17,7 @@ from PyQt6.QtWidgets import (
 from app import glyphs, pdf_info
 from app.export_dialog import ExportDialog
 from app.info_dialog import InfoDialog
+from app.omarchy_theme import is_omarchy, scaled_font
 from app.pdf_renderer import PdfRenderer
 from app.preview_dialog import PreviewDialog
 from app.settings import Settings
@@ -131,7 +132,12 @@ class MainWindow(QMainWindow):
 
         self._placeholder = QLabel(self.tr("Open a PDF or drag & drop one here"))
         self._placeholder.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._placeholder.setStyleSheet("font-size: 18px; color: #888;")
+        if is_omarchy():
+            # 1.5x body text, following the shell's text size (see changeEvent).
+            self._placeholder.setStyleSheet("color: #888;")
+            self._apply_placeholder_font()
+        else:
+            self._placeholder.setStyleSheet("font-size: 18px; color: #888;")
 
         self._stack.addWidget(self._placeholder)
         self._stack.addWidget(self._grid)
@@ -156,6 +162,17 @@ class MainWindow(QMainWindow):
         geometry = settings.value("window/geometry")
         if geometry:
             self.restoreGeometry(geometry)
+
+    def _apply_placeholder_font(self):
+        self._placeholder.setFont(scaled_font(self.font(), 1.5))
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        # A live `omarchy display text size` change reaches the window as a
+        # new app font; the placeholder's own font is derived from it.
+        if (event.type() == QEvent.Type.FontChange and is_omarchy()
+                and hasattr(self, "_placeholder")):
+            self._apply_placeholder_font()
 
     def closeEvent(self, event):
         settings = QSettings("Monokular", "Monokular")
