@@ -21,6 +21,21 @@ _DEFAULTS = {
     "accent": "#f38d70",
 }
 
+# Omarchy's text size (`omarchy display text size`) lives in the shell's
+# `[font] base-size`: the user's override first, then the active theme's.
+_USER_SHELL_DIR = Path.home() / ".config" / "omarchy"
+_USER_SHELL_FILE = _USER_SHELL_DIR / "shell.toml"
+_THEME_SHELL_FILE = _STATE_DIR / "theme" / "shell.toml"
+
+# The Omarchy shell's type scale (Commons/Style.qml), which its plugins and
+# Flea draw with too: body text is the shell's base-size itself, 12px by
+# default. Scaled with it from 0.75x up to 2x, like Folio, so every stop of
+# `omarchy display text size` (9-20px) fits.
+_DESIGN_PX = 12
+_SHELL_DEFAULT_PX = 12
+_MIN_TEXT_SCALE = 0.75
+_MAX_TEXT_SCALE = 2.0
+
 _RELOAD_DEBOUNCE_MS = 400
 
 
@@ -49,6 +64,44 @@ def _load_colors() -> dict | None:
             return tomllib.load(f)
     except (OSError, tomllib.TOMLDecodeError):
         return None
+
+
+def _shell_base_size() -> float | None:
+    for path in (_USER_SHELL_FILE, _THEME_SHELL_FILE):
+        try:
+            with open(path, "rb") as f:
+                value = tomllib.load(f).get("font", {}).get("base-size")
+        except (OSError, tomllib.TOMLDecodeError, AttributeError):
+            continue
+        if isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0:
+            return float(value)
+    return None
+
+
+def _ui_font() -> QFont:
+    """The UI font Omarchy's own apps use: the system monospace font (what
+    `omarchy font set` picks) at a size that follows the shell's text size.
+    The Qt platform theme's font (qtengine's Adwaita Sans 11) is ignored, as
+    Folio does, so the app matches the shell rather than generic Qt apps."""
+    base = _shell_base_size() or _SHELL_DEFAULT_PX
+    scale = min(max(base / _SHELL_DEFAULT_PX, _MIN_TEXT_SCALE), _MAX_TEXT_SCALE)
+    # The fontconfig alias, like glyphs.py and the Omarchy shell: fontconfig
+    # resolves it to the family `omarchy font set` chose.
+    font = QFont("monospace")
+    font.setStyleHint(QFont.StyleHint.Monospace)
+    font.setPixelSize(round(_DESIGN_PX * scale))
+    return font
+
+
+def scaled_font(base: QFont, ratio: float) -> QFont:
+    """`base` resized by `ratio` (e.g. 11/12 for the shell's bodySmall), in
+    whichever unit it was sized in: pixels on Omarchy, points elsewhere."""
+    font = QFont(base)
+    if font.pixelSize() > 0:
+        font.setPixelSize(max(1, round(font.pixelSize() * ratio)))
+    elif font.pointSizeF() > 0:
+        font.setPointSizeF(font.pointSizeF() * ratio)
+    return font
 
 
 def _contrast_text(color: QColor) -> QColor:
@@ -134,8 +187,16 @@ class OmarchyThemeManager(QObject):
     def __init__(self, app: QApplication):
         super().__init__()
         self._app = app
-        self._watcher = QFileSystemWatcher([str(_STATE_DIR)])
+        self._watcher = QFileSystemWatcher()
         self._watcher.directoryChanged.connect(self._on_changed)
+        self._watcher.fileChanged.connect(self._on_changed)
+        self._arm_watches()
+        # The platform theme (qtengine) sets the application font itself when
+        # windows first show and whenever its config or the theme changes,
+        # replacing ours with its own (Adwaita Sans 11). Put ours back each
+        # time, as Folio does; the comparison in _apply_font ends the loop.
+        self._font: QFont | None = None
+        app.fontChanged.connect(self._on_app_font_changed)
         self._reload_timer = QTimer()
         self._reload_timer.setSingleShot(True)
         self._reload_timer.timeout.connect(self._reload)
@@ -143,12 +204,21 @@ class OmarchyThemeManager(QObject):
 
     def _on_changed(self, _path: str):
         self._reload_timer.start(_RELOAD_DEBOUNCE_MS)
-        # The watch can be dropped by some filesystems/tools when the watched
-        # directory's contents are replaced; re-arm defensively.
-        if str(_STATE_DIR) not in self._watcher.directories():
-            self._watcher.addPath(str(_STATE_DIR))
+        self._arm_watches()
+
+    def _arm_watches(self):
+        # A watch is dropped when its file or directory is replaced (theme
+        # switches swap symlinks, editors save via rename), and the user's
+        # shell.toml may not exist yet; re-arm on every change.
+        # `omarchy display text size` rewrites shell.toml in place (file
+        # watch) or creates it (directory watch).
+        watched = set(self._watcher.directories()) | set(self._watcher.files())
+        for path in (_STATE_DIR, _USER_SHELL_DIR, _USER_SHELL_FILE):
+            if str(path) not in watched and path.exists():
+                self._watcher.addPath(str(path))
 
     def _reload(self):
+        self._apply_font()
         colors = _load_colors()
         if colors is None:
             return
@@ -157,6 +227,19 @@ class OmarchyThemeManager(QObject):
         self._app.setStyleSheet(_scrollbar_qss(palette))
         self._refresh_stylesheets()
         self.theme_changed.emit()
+
+    def _on_app_font_changed(self, font: QFont):
+        if self._font is not None and font != self._font:
+            # Deferred: setting the font from inside its change notification
+            # would be overwritten by whatever the platform theme does next.
+            QTimer.singleShot(0, self._apply_font)
+
+    def _apply_font(self):
+        font = self._font = _ui_font()
+        if font != self._app.font():
+            # Widgets without a font of their own follow at once; ones that set
+            # only bold/size keep that and inherit the rest.
+            self._app.setFont(font)
 
     def _refresh_stylesheets(self):
         # Qt resolves `palette(...)` refs inside a widget's own setStyleSheet()
@@ -191,32 +274,14 @@ _PORTAL = ("org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop",
 _INTERFACE_NS = "org.gnome.desktop.interface"
 
 
-def parse_font_name(value: str) -> QFont | None:
-    """A GTK font description ("Noto Sans 10") as a QFont, or None.
-
-    Only family and size are taken; style words ("Bold") stay in the family
-    name, which fontconfig resolves the same way GTK does.
-    """
-    family, _, size = value.strip().rpartition(" ")
-    try:
-        points = float(size)
-    except ValueError:
-        return None
-    if not family or points <= 0:
-        return None
-    font = QFont(family)
-    font.setPointSizeF(points)
-    return font
-
-
 class _DesktopInterface(QObject):
-    """Font and icon theme from the desktop's GTK settings, via the portal.
+    """Icon theme from the desktop's GTK settings, via the portal.
 
-    Under QT_QPA_PLATFORMTHEME=gtk3 Qt took these from GTK; the portal theme
-    (see prefer_portal_dialogs) doesn't, and would fall back to Qt's generic
-    "Sans Serif 9" and the hicolor icons. Reading the same keys from the
-    Settings portal keeps the app looking as before, live changes included
-    (`omarchy font set`, theme switches).
+    Under QT_QPA_PLATFORMTHEME=gtk3 Qt took it from GTK; the portal theme
+    (see prefer_portal_dialogs) doesn't, and would fall back to the hicolor
+    icons. Reading the same key from the Settings portal keeps the icons as
+    before, live theme switches included. The font is not taken from here:
+    OmarchyThemeManager sets the shell's own UI font instead.
     """
 
     def __init__(self, app: QApplication):
@@ -224,7 +289,7 @@ class _DesktopInterface(QObject):
         self._app = app
         bus = QDBusConnection.sessionBus()
         portal = QDBusInterface(*_PORTAL, bus)
-        for key in ("font-name", "icon-theme"):
+        for key in ("icon-theme",):
             reply = portal.call("ReadOne", _INTERFACE_NS, key)
             if reply.type() == QDBusMessage.MessageType.ReplyMessage and reply.arguments():
                 self._apply(key, reply.arguments()[0])
@@ -240,11 +305,7 @@ class _DesktopInterface(QObject):
         value = getattr(value, "variant", lambda: value)()  # unwrap a QDBusVariant
         if not isinstance(value, str) or not value:
             return
-        if key == "font-name":
-            font = parse_font_name(value)
-            if font is not None:
-                self._app.setFont(font)
-        elif key == "icon-theme":
+        if key == "icon-theme":
             QIcon.setThemeName(value)
 
 

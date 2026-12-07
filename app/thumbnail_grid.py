@@ -1,5 +1,5 @@
 from PyQt6.QtCore import QEvent, Qt, pyqtSignal
-from PyQt6.QtGui import QColor, QPixmap
+from PyQt6.QtGui import QColor, QFontMetrics, QPixmap
 from PyQt6.QtWidgets import (
     QFrame,
     QGridLayout,
@@ -12,6 +12,7 @@ from PyQt6.QtWidgets import (
 )
 
 from app import glyphs
+from app.omarchy_theme import is_omarchy, scaled_font
 from app.pdf_renderer import PdfRenderer
 
 DEFAULT_THUMB_WIDTH = 180
@@ -20,6 +21,14 @@ SPACING = 10
 CARD_PADDING = 16
 TOP_BUTTON_SIZE = 40
 TOP_BUTTON_MARGIN = 16
+PREVIEW_BUTTON_HEIGHT = 22
+# Card height beyond the scaled image: layout margins, spacing and the
+# bottom row around the Preview button.
+CARD_EXTRA_HEIGHT = 24
+
+# On Omarchy the card's caption and button use the shell's bodySmall size,
+# 11/12 of body text (11px at the default 12px).
+_SMALL_TEXT_RATIO = 11 / 12
 
 # A touchpad pinch reports many small fractional deltas over the course of
 # one gesture; stepping the thumbnail size on every event would be too
@@ -49,7 +58,9 @@ class ThumbCard(QFrame):
 
         self._label = QLabel(self.tr("Page {0}").format(index + 1))
         self._label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._label.setStyleSheet("font-size: 11px; color: #555;")
+        self._label.setStyleSheet(
+            "color: #555;" if is_omarchy() else "font-size: 11px; color: #555;"
+        )
 
         bottom_row = QHBoxLayout()
         bottom_row.setContentsMargins(0, 0, 0, 0)
@@ -57,24 +68,47 @@ class ThumbCard(QFrame):
 
         self._preview_btn = QPushButton(self.tr("Preview"))
         self._preview_btn.setToolTip(self.tr("Preview this page"))
-        self._preview_btn.setFixedHeight(22)
-        self._preview_btn.setStyleSheet("font-size: 10px;")
+        if not is_omarchy():
+            self._preview_btn.setStyleSheet("font-size: 10px;")
         self._preview_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self._preview_btn.clicked.connect(self._on_preview)
         bottom_row.addWidget(self._preview_btn)
 
         layout.addLayout(bottom_row)
 
+        self._pixmap = pixmap
+        self._apply_text_size()
         self._update_style()
+
+    def _apply_text_size(self):
+        """Caption and button sizes; on Omarchy they follow the app font,
+        which changes live with `omarchy display text size`."""
+        button_height = PREVIEW_BUTTON_HEIGHT
+        if is_omarchy():
+            small = scaled_font(self.font(), _SMALL_TEXT_RATIO)
+            self._label.setFont(small)
+            self._preview_btn.setFont(small)
+            button_height = max(button_height, QFontMetrics(small).height() + 8)
+        self._preview_btn.setFixedHeight(button_height)
+        self._button_height = button_height
+        self._fit_to(self._pixmap)
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.FontChange and hasattr(self, "_preview_btn"):
+            self._apply_text_size()
 
     def _fit_to(self, pixmap: QPixmap):
         card_width = self._thumb_width + CARD_PADDING
-        card_height = int(pixmap.height() * (self._thumb_width / pixmap.width())) + 46
+        button_height = getattr(self, "_button_height", PREVIEW_BUTTON_HEIGHT)
+        card_height = (int(pixmap.height() * (self._thumb_width / pixmap.width()))
+                       + CARD_EXTRA_HEIGHT + button_height)
         self.setFixedSize(card_width, card_height)
 
     def set_pixmap(self, pixmap: QPixmap):
         """Swap in a freshly rendered thumbnail, e.g. after the page was rotated."""
         self._image.setPixmap(pixmap)
+        self._pixmap = pixmap
         self._fit_to(pixmap)
 
     def _on_preview(self):
