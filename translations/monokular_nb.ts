@@ -250,6 +250,26 @@
             <translation>Info</translation>
         </message>
         <message>
+            <location filename="../app/main_window.py" line="60" />
+            <source>Select</source>
+            <translation>Velg</translation>
+        </message>
+        <message>
+            <location filename="../app/main_window.py" line="62" />
+            <source>View</source>
+            <translation>Vis</translation>
+        </message>
+        <message>
+            <location filename="../app/main_window.py" line="61" />
+            <source>Click a page to select it</source>
+            <translation>Klikk på en side for å velge den</translation>
+        </message>
+        <message>
+            <location filename="../app/main_window.py" line="63" />
+            <source>Click a page to preview it</source>
+            <translation>Klikk på en side for å forhåndsvise den</translation>
+        </message>
+        <message>
             <location filename="../app/main_window.py" line="58" />
             <source>Select All</source>
             <translation>Merk alle</translation>
@@ -375,6 +395,11 @@
             <location filename="../app/preview_dialog.py" line="107" />
             <source>Reset</source>
             <translation>Tilbakestill</translation>
+        </message>
+        <message>
+            <location filename="../app/preview_dialog.py" line="117" />
+            <source>Fit to window</source>
+            <translation>Tilpass til vinduet</translation>
         </message>
         <message>
             <location filename="../app/preview_dialog.py" line="115" />

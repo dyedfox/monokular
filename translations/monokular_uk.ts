@@ -252,6 +252,26 @@
             <translation>Відомості</translation>
         </message>
         <message>
+            <location filename="../app/main_window.py" line="60" />
+            <source>Select</source>
+            <translation>Вибір</translation>
+        </message>
+        <message>
+            <location filename="../app/main_window.py" line="62" />
+            <source>View</source>
+            <translation>Перегляд</translation>
+        </message>
+        <message>
+            <location filename="../app/main_window.py" line="61" />
+            <source>Click a page to select it</source>
+            <translation>Клацніть сторінку, щоб вибрати її</translation>
+        </message>
+        <message>
+            <location filename="../app/main_window.py" line="63" />
+            <source>Click a page to preview it</source>
+            <translation>Клацніть сторінку, щоб переглянути її</translation>
+        </message>
+        <message>
             <location filename="../app/main_window.py" line="58" />
             <source>Select All</source>
             <translation>Вибрати все</translation>
@@ -378,6 +398,11 @@
             <location filename="../app/preview_dialog.py" line="107" />
             <source>Reset</source>
             <translation>Скинути</translation>
+        </message>
+        <message>
+            <location filename="../app/preview_dialog.py" line="117" />
+            <source>Fit to window</source>
+            <translation>За розміром вікна</translation>
         </message>
         <message>
             <location filename="../app/preview_dialog.py" line="115" />

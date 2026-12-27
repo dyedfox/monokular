@@ -252,6 +252,26 @@
             <translation>Informacija</translation>
         </message>
         <message>
+            <location filename="../app/main_window.py" line="60" />
+            <source>Select</source>
+            <translation>Žymėti</translation>
+        </message>
+        <message>
+            <location filename="../app/main_window.py" line="62" />
+            <source>View</source>
+            <translation>Peržiūrėti</translation>
+        </message>
+        <message>
+            <location filename="../app/main_window.py" line="61" />
+            <source>Click a page to select it</source>
+            <translation>Spustelėkite puslapį, kad jį pažymėtumėte</translation>
+        </message>
+        <message>
+            <location filename="../app/main_window.py" line="63" />
+            <source>Click a page to preview it</source>
+            <translation>Spustelėkite puslapį, kad jį peržiūrėtumėte</translation>
+        </message>
+        <message>
             <location filename="../app/main_window.py" line="58" />
             <source>Select All</source>
             <translation>Pažymėti viską</translation>
@@ -378,6 +398,11 @@
             <location filename="../app/preview_dialog.py" line="107" />
             <source>Reset</source>
             <translation>Atstatyti</translation>
+        </message>
+        <message>
+            <location filename="../app/preview_dialog.py" line="117" />
+            <source>Fit to window</source>
+            <translation>Talpinti į langą</translation>
         </message>
         <message>
             <location filename="../app/preview_dialog.py" line="115" />

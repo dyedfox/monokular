@@ -252,6 +252,26 @@
             <translation>Подаци</translation>
         </message>
         <message>
+            <location filename="../app/main_window.py" line="60" />
+            <source>Select</source>
+            <translation>Избор</translation>
+        </message>
+        <message>
+            <location filename="../app/main_window.py" line="62" />
+            <source>View</source>
+            <translation>Приказ</translation>
+        </message>
+        <message>
+            <location filename="../app/main_window.py" line="61" />
+            <source>Click a page to select it</source>
+            <translation>Кликните на страницу да бисте је изабрали</translation>
+        </message>
+        <message>
+            <location filename="../app/main_window.py" line="63" />
+            <source>Click a page to preview it</source>
+            <translation>Кликните на страницу за њен преглед</translation>
+        </message>
+        <message>
             <location filename="../app/main_window.py" line="58" />
             <source>Select All</source>
             <translation>Изабери све</translation>
@@ -378,6 +398,11 @@
             <location filename="../app/preview_dialog.py" line="107" />
             <source>Reset</source>
             <translation>Ресетуј</translation>
+        </message>
+        <message>
+            <location filename="../app/preview_dialog.py" line="117" />
+            <source>Fit to window</source>
+            <translation>Уклопи у прозор</translation>
         </message>
         <message>
             <location filename="../app/preview_dialog.py" line="115" />

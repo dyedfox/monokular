@@ -250,6 +250,26 @@
             <translation>Info</translation>
         </message>
         <message>
+            <location filename="../app/main_window.py" line="60" />
+            <source>Select</source>
+            <translation>Markera</translation>
+        </message>
+        <message>
+            <location filename="../app/main_window.py" line="62" />
+            <source>View</source>
+            <translation>Visa</translation>
+        </message>
+        <message>
+            <location filename="../app/main_window.py" line="61" />
+            <source>Click a page to select it</source>
+            <translation>Klicka på en sida för att markera den</translation>
+        </message>
+        <message>
+            <location filename="../app/main_window.py" line="63" />
+            <source>Click a page to preview it</source>
+            <translation>Klicka på en sida för att förhandsgranska den</translation>
+        </message>
+        <message>
             <location filename="../app/main_window.py" line="58" />
             <source>Select All</source>
             <translation>Markera alla</translation>
@@ -375,6 +395,11 @@
             <location filename="../app/preview_dialog.py" line="107" />
             <source>Reset</source>
             <translation>Återställ</translation>
+        </message>
+        <message>
+            <location filename="../app/preview_dialog.py" line="117" />
+            <source>Fit to window</source>
+            <translation>Anpassa till fönstret</translation>
         </message>
         <message>
             <location filename="../app/preview_dialog.py" line="115" />

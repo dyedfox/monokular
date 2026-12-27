@@ -308,3 +308,114 @@ def test_a_press_on_a_page_that_fits_is_left_alone(make_preview):
 
     mouse(d, "press", 100, 100)
     assert d._pan_origin is None
+
+
+def press(d, keys, target=None):
+    from PyQt6.QtTest import QTest
+    QTest.keyClicks(target or d.focusWidget() or d, keys)
+
+
+@pytest.mark.parametrize("key, step", [("+", 1), ("=", 1), ("-", -1)])
+@pytest.mark.parametrize("page", [0, 1])  # page 0 opens with the page field focused
+def test_plus_and_minus_keys_zoom(make_preview, key, step, page):
+    d = shown(make_preview("scroll", page=page))
+    press(d, key)
+    assert d._zoom_idx == ZOOM_LEVELS.index(1.0) + step
+
+
+def test_keypad_plus_and_minus_zoom(make_preview):
+    from PyQt6.QtCore import Qt
+    from PyQt6.QtTest import QTest
+    d = shown(make_preview("scroll"))
+    QTest.keyClick(d, Qt.Key.Key_Plus, Qt.KeyboardModifier.KeypadModifier)
+    assert d._zoom_idx == ZOOM_LEVELS.index(1.0) + 1
+    QTest.keyClick(d, Qt.Key.Key_Minus, Qt.KeyboardModifier.KeypadModifier)
+    assert d._zoom_idx == ZOOM_LEVELS.index(1.0)
+
+
+def test_zoom_keys_in_the_page_field_zoom_but_digits_are_typed(make_preview):
+    d = shown(make_preview("scroll"))
+    d._page_input.setFocus()
+    d._page_input.clear()
+    press(d, "+3", d._page_input)
+    assert d._page_input.text() == "3"
+    assert d._zoom_idx == ZOOM_LEVELS.index(1.0) + 1
+
+
+def settle(d):
+    from PyQt6.QtTest import QTest
+    QTest.qWait(80)  # longer than the refit interval
+
+
+def assert_fits(d):
+    view, pixmap = d._scroll.viewport().size(), d._image_label.pixmap()
+    assert [b.maximum() for b in bars(d)] == [0, 0]
+    slack = min(view.width() - pixmap.width(), view.height() - pixmap.height())
+    assert 0 <= slack <= 3
+
+
+@pytest.mark.parametrize("size", [(600, 400), (600, 1300), (961, 723)])
+def test_fit_shows_the_whole_page_as_large_as_possible(make_preview, size):
+    d = shown(make_preview("scroll"), *size)
+    d._fit_btn.click()
+    settle(d)
+    assert_fits(d)
+
+
+def test_fit_follows_resizing_rotation_and_page_turns(make_preview):
+    d = shown(make_preview("scroll"))
+    d._fit_btn.click()
+    for change in (lambda: d.resize(900, 800), lambda: d.resize(600, 420),
+                   d._rotate_right, d._go_next):
+        change()
+        settle(d)
+        assert_fits(d)
+    assert d._fit_btn.isChecked()
+
+
+def test_zooming_from_fit_steps_to_the_nearest_level(make_preview):
+    d = shown(make_preview("scroll"))
+    d._fit_btn.click()
+    fitted = d._zoom()
+    d._zoom_in()
+    assert ZOOM_LEVELS[d._zoom_idx] == min(z for z in ZOOM_LEVELS if z > fitted)
+    assert not d._fit_btn.isChecked()
+
+
+def test_turning_fit_off_restores_the_previous_zoom(make_preview):
+    d = shown(make_preview("scroll"))
+    d._zoom_in()
+    d._fit_btn.click()
+    d._fit_btn.click()
+    assert d._zoom_label.text() == "125%"
+
+
+def test_reset_leaves_fit(make_preview):
+    d = shown(make_preview("scroll"))
+    d._fit_btn.click()
+    d._zoom_reset()
+    assert d._zoom_label.text() == "100%"
+    assert not d._fit_btn.isChecked()
+
+
+@pytest.mark.parametrize("start", [0, 1])
+def test_enter_in_the_page_field_lands_on_the_typed_page(make_preview, start):
+    from PyQt6.QtCore import Qt
+    from PyQt6.QtTest import QTest
+    d = shown(make_preview("scroll", page=start))
+    d._page_input.setFocus()
+    d._page_input.selectAll()
+    press(d, "3", d._page_input)
+    QTest.keyClick(d._page_input, Qt.Key.Key_Return)
+    assert d._page_index == 2
+    QTest.keyClick(d, Qt.Key.Key_Return)  # a second Enter must not move either
+    assert d._page_index == 2
+
+
+@pytest.mark.parametrize("key, angle", [("[", 270), ("]", 90)])
+def test_brackets_rotate_while_the_page_field_has_the_focus(
+        make_preview, renderer, key, angle):
+    d = shown(make_preview("scroll", page=0))
+    d._page_input.setFocus()
+    press(d, key, d._page_input)
+    assert renderer.rotation(0) == angle

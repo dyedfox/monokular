@@ -250,6 +250,26 @@
             <translation>தகவல்</translation>
         </message>
         <message>
+            <location filename="../app/main_window.py" line="60" />
+            <source>Select</source>
+            <translation>தேர்ந்தெடு</translation>
+        </message>
+        <message>
+            <location filename="../app/main_window.py" line="62" />
+            <source>View</source>
+            <translation>காண்க</translation>
+        </message>
+        <message>
+            <location filename="../app/main_window.py" line="61" />
+            <source>Click a page to select it</source>
+            <translation>பக்கத்தைத் தேர்ந்தெடுக்க அதைச் சொடுக்கவும்</translation>
+        </message>
+        <message>
+            <location filename="../app/main_window.py" line="63" />
+            <source>Click a page to preview it</source>
+            <translation>பக்கத்தை முன்னோட்டமிட அதைச் சொடுக்கவும்</translation>
+        </message>
+        <message>
             <location filename="../app/main_window.py" line="58" />
             <source>Select All</source>
             <translation>அனைத்தையும் தேர்ந்தெடு</translation>
@@ -375,6 +395,11 @@
             <location filename="../app/preview_dialog.py" line="107" />
             <source>Reset</source>
             <translation>மீட்டமை</translation>
+        </message>
+        <message>
+            <location filename="../app/preview_dialog.py" line="117" />
+            <source>Fit to window</source>
+            <translation>சாளரத்திற்குப் பொருத்து</translation>
         </message>
         <message>
             <location filename="../app/preview_dialog.py" line="115" />

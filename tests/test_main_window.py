@@ -129,3 +129,81 @@ def test_info_opens_with_the_open_documents_facts(window, monkeypatch):
 
     assert shown[0].path == window._renderer.path
     assert shown[0].page_count == window._renderer.page_count
+
+
+@pytest.fixture
+def previewed(window, monkeypatch):
+    """Page indices whose preview was opened, without showing the dialog."""
+    from app.preview_dialog import PreviewDialog
+
+    opened = []
+    monkeypatch.setattr(PreviewDialog, "exec", lambda self: opened.append(self._page_index))
+    return opened
+
+
+def click(window, index, **kwargs):
+    from PyQt6.QtCore import Qt
+    from PyQt6.QtTest import QTest
+
+    QTest.mouseClick(window._grid._cards[index], kwargs.pop("button", Qt.MouseButton.LeftButton),
+                     **kwargs)
+
+
+def test_the_app_starts_in_select_mode(window, previewed):
+    assert window._select_mode_action.isChecked()
+    click(window, 1)
+    assert window._grid.selected_indices() == [1]
+    assert previewed == []
+
+
+def test_in_view_mode_a_click_previews_and_does_not_select(window, previewed):
+    window._view_mode_action.trigger()
+    click(window, 1)
+    assert previewed == [1]
+    assert window._grid.selected_indices() == []
+
+
+@pytest.mark.parametrize("mode", ["_select_mode_action", "_view_mode_action"])
+def test_ctrl_click_previews_once_in_either_mode(window, previewed, mode):
+    from PyQt6.QtCore import Qt
+
+    getattr(window, mode).trigger()
+    click(window, 2, modifier=Qt.KeyboardModifier.ControlModifier)
+    assert previewed == [2]
+    assert window._grid.selected_indices() == []
+
+
+def test_in_view_mode_only_a_finished_left_click_previews(window, previewed):
+    from PyQt6.QtCore import QPoint, Qt
+    from PyQt6.QtTest import QTest
+
+    window._view_mode_action.trigger()
+    click(window, 0, button=Qt.MouseButton.RightButton)
+    card = window._grid._cards[0]
+    QTest.mousePress(card, Qt.MouseButton.LeftButton)
+    QTest.mouseRelease(card, Qt.MouseButton.LeftButton, pos=QPoint(-20, -20))
+    assert previewed == []
+
+
+def test_switching_modes_keeps_the_selection(window, previewed):
+    select(window, 0, 2)
+    window._view_mode_action.trigger()
+    click(window, 1)
+    window._select_mode_action.trigger()
+    assert window._grid.selected_indices() == [0, 2]
+
+
+def test_view_mode_survives_resizing_thumbnails(window, previewed):
+    window._view_mode_action.trigger()
+    window._thumb_zoom_in()
+    click(window, 0)
+    assert previewed == [0]
+
+
+def test_the_click_mode_is_remembered(window):
+    window._view_mode_action.trigger()
+    again = MainWindow()
+    assert again._view_mode_action.isChecked()
+    assert again._grid.view_mode is True
+    assert again._click_hint.text() == window._click_hint.text() != ""
+    again.deleteLater()

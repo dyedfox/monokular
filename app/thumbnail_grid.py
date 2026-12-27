@@ -43,6 +43,7 @@ class ThumbCard(QFrame):
         super().__init__(parent)
         self.index = index
         self.selected = False
+        self._view_pressed = False  # a view-mode click is in progress
         self._thumb_width = thumb_width
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self._fit_to(pixmap)
@@ -111,28 +112,38 @@ class ThumbCard(QFrame):
         self._pixmap = pixmap
         self._fit_to(pixmap)
 
-    def _on_preview(self):
+    def _owner(self) -> "ThumbnailGrid | None":
+        """The grid this card sits in."""
         grid = self.parent()
         while grid and not isinstance(grid, ThumbnailGrid):
             grid = grid.parent()
+        return grid
+
+    def _on_preview(self):
+        grid = self._owner()
         if grid:
             grid.preview_requested.emit(self.index)
 
     def mousePressEvent(self, event):
         if event.modifiers() & Qt.KeyboardModifier.ControlModifier:
-            grid = self.parent()
-            while grid and not isinstance(grid, ThumbnailGrid):
-                grid = grid.parent()
-            if grid:
-                grid.preview_requested.emit(self.index)
+            self._on_preview()
+            return
+
+        grid = self._owner()
+        if grid and grid.view_mode:
+            # Opens on release, so sliding off the page cancels the click.
+            self._view_pressed = event.button() == Qt.MouseButton.LeftButton
             return
 
         self.set_selected(not self.selected)
-        grid = self.parent()
-        while grid and not isinstance(grid, ThumbnailGrid):
-            grid = grid.parent()
         if grid:
             grid.selection_changed.emit()
+
+    def mouseReleaseEvent(self, event):
+        if self._view_pressed and event.button() == Qt.MouseButton.LeftButton:
+            self._view_pressed = False
+            if self.rect().contains(event.position().toPoint()):
+                self._on_preview()
 
     def set_selected(self, selected: bool):
         self.selected = selected
@@ -173,6 +184,7 @@ class ThumbnailGrid(QScrollArea):
         self._renderer: PdfRenderer | None = None
         self._thumb_width = DEFAULT_THUMB_WIDTH
         self._min_columns = MIN_COLUMNS
+        self.view_mode = False  # a plain click previews a page instead of selecting it
         self._selected_set: set[int] = set()
         self._pinch_accum = 0.0
 

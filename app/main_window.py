@@ -1,7 +1,7 @@
 import os
 
 from PyQt6.QtCore import QEvent, QSettings, QSize, Qt, QTimer
-from PyQt6.QtGui import QIcon, QKeySequence, QShortcut
+from PyQt6.QtGui import QActionGroup, QIcon, QKeySequence, QShortcut
 from PyQt6.QtWidgets import (
     QFileDialog,
     QLabel,
@@ -56,6 +56,18 @@ class MainWindow(QMainWindow):
 
         toolbar.addSeparator()
 
+        # What a plain click on a thumbnail does
+        self._select_mode_action = toolbar.addAction(self.tr("Select"))
+        self._select_mode_action.setToolTip(self.tr("Click a page to select it"))
+        self._view_mode_action = toolbar.addAction(self.tr("View"))
+        self._view_mode_action.setToolTip(self.tr("Click a page to preview it"))
+        mode_group = QActionGroup(self)  # exclusive: one of the two is always on
+        for action in (self._select_mode_action, self._view_mode_action):
+            action.setCheckable(True)
+            mode_group.addAction(action)
+
+        toolbar.addSeparator()
+
         self._select_all_action = toolbar.addAction(self.tr("Select All"))
         self._select_all_action.triggered.connect(self._select_all)
         self._select_all_action.setEnabled(False)
@@ -107,6 +119,8 @@ class MainWindow(QMainWindow):
         self._update_zoom_label()
 
         for action, name in (
+            (self._select_mode_action, "mode-select"),
+            (self._view_mode_action, "mode-view"),
             (self._rotate_left_action, "rotate-left"),
             (self._rotate_right_action, "rotate-right"),
             (self._zoom_out_action, "zoom-out"),
@@ -148,11 +162,17 @@ class MainWindow(QMainWindow):
         # Status bar for selection info
         self._status_label = QLabel(self.tr("No pages selected"))
         self.statusBar().addWidget(self._status_label)
-        self.statusBar().addPermanentWidget(QLabel(self.tr("Ctrl+Click to preview")))
+        self._click_hint = QLabel()
+        self.statusBar().addPermanentWidget(self._click_hint)
         self._grid.selection_changed.connect(self._update_selection_status)
         self._grid.preview_requested.connect(self._preview_page)
         self._grid.zoom_in_requested.connect(self._thumb_zoom_in)
         self._grid.zoom_out_requested.connect(self._thumb_zoom_out)
+
+        view_mode = self._settings.get("general/click_mode") == "view"
+        (self._view_mode_action if view_mode else self._select_mode_action).setChecked(True)
+        self._apply_click_mode()
+        mode_group.triggered.connect(self._on_click_mode_chosen)
 
         # Keyboard shortcuts
         QShortcut(QKeySequence("Ctrl+Q"), self, self.close)
@@ -227,6 +247,17 @@ class MainWindow(QMainWindow):
                 # source) open until it finished.
                 QTimer.singleShot(0, lambda: self._load_pdf(path))
                 return
+
+    def _on_click_mode_chosen(self):
+        self._apply_click_mode()
+        self._settings.set("general/click_mode", "view" if self._grid.view_mode else "select")
+
+    def _apply_click_mode(self):
+        self._grid.view_mode = self._view_mode_action.isChecked()
+        self._click_hint.setText(
+            self.tr("Click a page to preview it") if self._grid.view_mode
+            else self.tr("Ctrl+Click to preview")
+        )
 
     def _select_all(self):
         self._grid.select_all()
