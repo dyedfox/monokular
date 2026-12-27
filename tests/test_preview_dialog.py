@@ -396,3 +396,26 @@ def test_reset_leaves_fit(make_preview):
     d._zoom_reset()
     assert d._zoom_label.text() == "100%"
     assert not d._fit_btn.isChecked()
+
+
+@pytest.mark.parametrize("start", [0, 1])
+def test_enter_in_the_page_field_lands_on_the_typed_page(make_preview, start):
+    from PyQt6.QtCore import Qt
+    from PyQt6.QtTest import QTest
+    d = shown(make_preview("scroll", page=start))
+    d._page_input.setFocus()
+    d._page_input.selectAll()
+    press(d, "3", d._page_input)
+    QTest.keyClick(d._page_input, Qt.Key.Key_Return)
+    assert d._page_index == 2
+    QTest.keyClick(d, Qt.Key.Key_Return)  # a second Enter must not move either
+    assert d._page_index == 2
+
+
+@pytest.mark.parametrize("key, angle", [("[", 270), ("]", 90)])
+def test_brackets_rotate_while_the_page_field_has_the_focus(
+        make_preview, renderer, key, angle):
+    d = shown(make_preview("scroll", page=0))
+    d._page_input.setFocus()
+    press(d, key, d._page_input)
+    assert renderer.rotation(0) == angle

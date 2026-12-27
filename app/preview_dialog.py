@@ -30,6 +30,12 @@ WHEEL_STEP = 120
 # "=" is "+" without Shift on most layouts.
 ZOOM_IN_KEYS = ["+", "="]
 ZOOM_OUT_KEYS = ["-"]
+ROTATE_LEFT_KEY = "["
+ROTATE_RIGHT_KEY = "]"
+
+# Shortcuts the page field must not claim as typed text; none of them is ever
+# part of a page number.
+PAGE_FIELD_PASSES = {*ZOOM_IN_KEYS, *ZOOM_OUT_KEYS, ROTATE_LEFT_KEY, ROTATE_RIGHT_KEY}
 
 #: Stored values for preview/wheel_action, in the order they are offered.
 WHEEL_ACTIONS = ["scroll", "zoom", "navigate"]
@@ -156,6 +162,11 @@ class PreviewDialog(QDialog):
         ):
             glyphs.apply(button, name)
 
+        # Otherwise Enter in the page field would also click the dialog's
+        # default button, which Qt makes the first one: "previous page".
+        for button in self.findChildren(QPushButton):
+            button.setAutoDefault(False)
+
         # Scroll area with image
         self._scroll = QScrollArea()
         self._scroll.setWidgetResizable(True)
@@ -171,7 +182,7 @@ class PreviewDialog(QDialog):
         # caught with an event filter rather than an event()/wheelEvent()
         # override here.
         self._scroll.viewport().installEventFilter(self)
-        # The page field is filtered for the zoom keys it would otherwise swallow.
+        # The page field is filtered for the shortcut keys it would otherwise swallow.
         self._page_input.installEventFilter(self)
 
         # Resizing sends a burst of events; re-render at most once per
@@ -193,8 +204,8 @@ class PreviewDialog(QDialog):
         QShortcut(QKeySequence(Qt.Key.Key_Right), self, self._go_next)
         QShortcut(QKeySequence(Qt.Key.Key_Home), self, self._go_first)
         QShortcut(QKeySequence(Qt.Key.Key_End), self, self._go_last)
-        QShortcut(QKeySequence("["), self, self._rotate_left)
-        QShortcut(QKeySequence("]"), self, self._rotate_right)
+        QShortcut(QKeySequence(ROTATE_LEFT_KEY), self, self._rotate_left)
+        QShortcut(QKeySequence(ROTATE_RIGHT_KEY), self, self._rotate_right)
         for key in ZOOM_IN_KEYS:
             QShortcut(QKeySequence(key), self, self._zoom_in)
         for key in ZOOM_OUT_KEYS:
@@ -358,9 +369,8 @@ class PreviewDialog(QDialog):
     def eventFilter(self, obj, event):
         if (obj is self._page_input
                 and event.type() == QEvent.Type.ShortcutOverride
-                and event.text() in ZOOM_IN_KEYS + ZOOM_OUT_KEYS):
-            # The field would claim the key as typed text, though it's never
-            # part of a page number. Leave it to the zoom shortcut.
+                and event.text() in PAGE_FIELD_PASSES):
+            # Leave the key to its shortcut.
             event.ignore()
             return True
         elif obj is self._scroll.viewport():
