@@ -380,6 +380,11 @@
             <translation>Obnoviť</translation>
         </message>
         <message>
+            <location filename="../app/preview_dialog.py" line="117" />
+            <source>Fit to window</source>
+            <translation>Prispôsobiť oknu</translation>
+        </message>
+        <message>
             <location filename="../app/preview_dialog.py" line="115" />
             <source>Rotate left  ([)</source>
             <translation>Otočiť doľava  ([)</translation>

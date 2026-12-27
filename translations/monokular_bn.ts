@@ -377,6 +377,11 @@
             <translation>রিসেট</translation>
         </message>
         <message>
+            <location filename="../app/preview_dialog.py" line="117" />
+            <source>Fit to window</source>
+            <translation>উইন্ডোতে মানানসই করুন</translation>
+        </message>
+        <message>
             <location filename="../app/preview_dialog.py" line="115" />
             <source>Rotate left  ([)</source>
             <translation>বাঁয়ে ঘোরান  ([)</translation>

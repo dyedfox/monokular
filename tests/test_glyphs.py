@@ -62,3 +62,12 @@ def test_omarchy_style_orders_buttons_like_gtk(qapp):
     style = omarchy_theme._OmarchyStyle("Fusion")
     layout = style.styleHint(QStyle.StyleHint.SH_DialogButtonLayout)
     assert layout == QDialogButtonBox.ButtonLayout.GnomeLayout.value
+
+
+def test_a_toggled_on_button_shows_its_glyph_differently(on_omarchy):
+    from PyQt6.QtGui import QIcon
+
+    icon = glyphs.glyph_icon("zoom-fit")
+    on = icon.pixmap(18, 18, QIcon.Mode.Normal, QIcon.State.On).toImage()
+    off = icon.pixmap(18, 18, QIcon.Mode.Normal, QIcon.State.Off).toImage()
+    assert on != off

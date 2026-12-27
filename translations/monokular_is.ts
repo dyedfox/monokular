@@ -377,6 +377,11 @@
             <translation>Endurstilla</translation>
         </message>
         <message>
+            <location filename="../app/preview_dialog.py" line="117" />
+            <source>Fit to window</source>
+            <translation>Laga að glugga</translation>
+        </message>
+        <message>
             <location filename="../app/preview_dialog.py" line="115" />
             <source>Rotate left  ([)</source>
             <translation>Snúa til vinstri  ([)</translation>

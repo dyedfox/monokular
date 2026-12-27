@@ -377,6 +377,11 @@
             <translation>Tilbakestill</translation>
         </message>
         <message>
+            <location filename="../app/preview_dialog.py" line="117" />
+            <source>Fit to window</source>
+            <translation>Tilpass til vinduet</translation>
+        </message>
+        <message>
             <location filename="../app/preview_dialog.py" line="115" />
             <source>Rotate left  ([)</source>
             <translation>Roter mot venstre  ([)</translation>

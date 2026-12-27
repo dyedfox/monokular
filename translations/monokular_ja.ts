@@ -374,6 +374,11 @@
             <translation>リセット</translation>
         </message>
         <message>
+            <location filename="../app/preview_dialog.py" line="117" />
+            <source>Fit to window</source>
+            <translation>ウィンドウに合わせる</translation>
+        </message>
+        <message>
             <location filename="../app/preview_dialog.py" line="115" />
             <source>Rotate left  ([)</source>
             <translation>左に回転  ([)</translation>

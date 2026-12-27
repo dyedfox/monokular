@@ -374,6 +374,11 @@
             <translation>รีเซ็ต</translation>
         </message>
         <message>
+            <location filename="../app/preview_dialog.py" line="117" />
+            <source>Fit to window</source>
+            <translation>พอดีกับหน้าต่าง</translation>
+        </message>
+        <message>
             <location filename="../app/preview_dialog.py" line="115" />
             <source>Rotate left  ([)</source>
             <translation>หมุนซ้าย  ([)</translation>

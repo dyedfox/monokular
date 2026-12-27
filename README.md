@@ -35,6 +35,7 @@ Configure export format, quality, PPI, naming, and more.
 - Document info: file name and folder, page count and paper size, whether
   the PDF is text or scanned, and its metadata
 - Preview pages with zoom (Ctrl+Click or Preview button)
+- Fit the page to the preview window, and keep it fitted as the window resizes
 - Rotate pages in the preview or straight from the toolbar — the grid, the
   preview, and the exported file all follow
 - Export selected pages as PNG, JPEG, WEBP or TIFF, or collect them into a
@@ -62,6 +63,7 @@ In the preview window:
 - `[` / `]` — Rotate the page left / right
 - `Wheel` — Scroll the page, zoom, or go to the previous / next page,
   as set in Settings
+- `+` / `-` — Zoom in / out (`=` works as `+`)
 - `Ctrl+Wheel` — Zoom
 - Drag with the left mouse button — Move a zoomed-in page around
 

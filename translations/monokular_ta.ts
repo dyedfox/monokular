@@ -377,6 +377,11 @@
             <translation>மீட்டமை</translation>
         </message>
         <message>
+            <location filename="../app/preview_dialog.py" line="117" />
+            <source>Fit to window</source>
+            <translation>சாளரத்திற்குப் பொருத்து</translation>
+        </message>
+        <message>
             <location filename="../app/preview_dialog.py" line="115" />
             <source>Rotate left  ([)</source>
             <translation>இடப்புறம் சுழற்று  ([)</translation>

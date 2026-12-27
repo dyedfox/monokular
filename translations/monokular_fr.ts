@@ -377,6 +377,11 @@
             <translation>Réinitialiser</translation>
         </message>
         <message>
+            <location filename="../app/preview_dialog.py" line="117" />
+            <source>Fit to window</source>
+            <translation>Ajuster à la fenêtre</translation>
+        </message>
+        <message>
             <location filename="../app/preview_dialog.py" line="115" />
             <source>Rotate left  ([)</source>
             <translation>Pivoter à gauche  ([)</translation>

@@ -377,6 +377,11 @@
             <translation>Weka upya</translation>
         </message>
         <message>
+            <location filename="../app/preview_dialog.py" line="117" />
+            <source>Fit to window</source>
+            <translation>Tosheza kwenye dirisha</translation>
+        </message>
+        <message>
             <location filename="../app/preview_dialog.py" line="115" />
             <source>Rotate left  ([)</source>
             <translation>Zungusha kushoto  ([)</translation>

@@ -374,6 +374,11 @@
             <translation>Atur ulang</translation>
         </message>
         <message>
+            <location filename="../app/preview_dialog.py" line="117" />
+            <source>Fit to window</source>
+            <translation>Sesuaikan dengan jendela</translation>
+        </message>
+        <message>
             <location filename="../app/preview_dialog.py" line="115" />
             <source>Rotate left  ([)</source>
             <translation>Putar ke kiri  ([)</translation>

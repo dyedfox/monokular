@@ -377,6 +377,11 @@
             <translation>Palauta</translation>
         </message>
         <message>
+            <location filename="../app/preview_dialog.py" line="117" />
+            <source>Fit to window</source>
+            <translation>Sovita ikkunaan</translation>
+        </message>
+        <message>
             <location filename="../app/preview_dialog.py" line="115" />
             <source>Rotate left  ([)</source>
             <translation>Kierrä vasemmalle  ([)</translation>

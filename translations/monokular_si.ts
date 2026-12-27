@@ -377,6 +377,11 @@
             <translation>යළි සකසන්න</translation>
         </message>
         <message>
+            <location filename="../app/preview_dialog.py" line="117" />
+            <source>Fit to window</source>
+            <translation>කවුළුවට ගළපන්න</translation>
+        </message>
+        <message>
             <location filename="../app/preview_dialog.py" line="115" />
             <source>Rotate left  ([)</source>
             <translation>වමට කරකවන්න  ([)</translation>

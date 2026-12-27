@@ -1,4 +1,4 @@
-from PyQt6.QtCore import QEvent, Qt, pyqtSignal
+from PyQt6.QtCore import QEvent, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QIntValidator, QKeySequence, QShortcut
 from PyQt6.QtWidgets import (
     QCheckBox,
@@ -27,6 +27,10 @@ PINCH_STEP_THRESHOLD = 0.08
 # accumulate until they add up to a whole step.
 WHEEL_STEP = 120
 
+# "=" is "+" without Shift on most layouts.
+ZOOM_IN_KEYS = ["+", "="]
+ZOOM_OUT_KEYS = ["-"]
+
 #: Stored values for preview/wheel_action, in the order they are offered.
 WHEEL_ACTIONS = ["scroll", "zoom", "navigate"]
 
@@ -47,6 +51,7 @@ class PreviewDialog(QDialog):
         self._page_index = page_index
         self._page_count = renderer.page_count
         self._zoom_idx = ZOOM_LEVELS.index(1.0)
+        self._fit = False  # while on, the zoom follows the window size
         self._pinch_accum = 0.0
         self._selected_indices: set[int] = selected_indices.copy() if selected_indices else set()
 
@@ -108,6 +113,13 @@ class PreviewDialog(QDialog):
         reset_btn.clicked.connect(self._zoom_reset)
         tb.addWidget(reset_btn)
 
+        self._fit_btn = QPushButton("\u26f6")
+        self._fit_btn.setToolTip(self.tr("Fit to window"))
+        self._fit_btn.setFixedWidth(32)
+        self._fit_btn.setCheckable(True)
+        self._fit_btn.clicked.connect(self._set_fit)
+        tb.addWidget(self._fit_btn)
+
         tb.addSpacing(16)
 
         # Rotation controls
@@ -138,6 +150,7 @@ class PreviewDialog(QDialog):
             (self._next_btn, "go-next"),
             (self._zoom_out_btn, "zoom-out"),
             (self._zoom_in_btn, "zoom-in"),
+            (self._fit_btn, "zoom-fit"),
             (rotate_left_btn, "rotate-left"),
             (rotate_right_btn, "rotate-right"),
         ):
@@ -158,6 +171,15 @@ class PreviewDialog(QDialog):
         # caught with an event filter rather than an event()/wheelEvent()
         # override here.
         self._scroll.viewport().installEventFilter(self)
+        # The page field is filtered for the zoom keys it would otherwise swallow.
+        self._page_input.installEventFilter(self)
+
+        # Resizing sends a burst of events; re-render at most once per
+        # interval, as a heavy page can take a while.
+        self._refit_timer = QTimer(self)
+        self._refit_timer.setSingleShot(True)
+        self._refit_timer.setInterval(30)
+        self._refit_timer.timeout.connect(self._refit)
 
         # Dragging with the left button pans the page. The hand cursor shows
         # only when there's somewhere to pan to, which changes with the zoom,
@@ -173,6 +195,10 @@ class PreviewDialog(QDialog):
         QShortcut(QKeySequence(Qt.Key.Key_End), self, self._go_last)
         QShortcut(QKeySequence("["), self, self._rotate_left)
         QShortcut(QKeySequence("]"), self, self._rotate_right)
+        for key in ZOOM_IN_KEYS:
+            QShortcut(QKeySequence(key), self, self._zoom_in)
+        for key in ZOOM_OUT_KEYS:
+            QShortcut(QKeySequence(key), self, self._zoom_out)
 
         self._render()
         self._update_nav()
@@ -244,28 +270,70 @@ class PreviewDialog(QDialog):
             self._selected_indices.discard(self._page_index)
         self.selection_toggled.emit(self._page_index, checked)
 
+    def _fit_width(self) -> int:
+        """Widest rendering at which the whole page shows without scrollbars."""
+        view = self._scroll.maximumViewportSize()
+        page = self._renderer.doc[self._page_index].rect
+        # One pixel spare: the rendered height may round up.
+        by_height = (view.height() - 1) * page.width / page.height
+        return max(1, int(min(view.width(), by_height)))
+
+    def _zoom(self) -> float:
+        if self._fit:
+            return self._fit_width() / BASE_WIDTH
+        return ZOOM_LEVELS[self._zoom_idx]
+
+    def _next_zoom_idx(self, step: int) -> int | None:
+        """The level one step up (1) or down (-1), or None at the end.
+
+        A fitted page sits between levels, so it steps to the nearest one.
+        """
+        if self._fit:
+            zoom = self._zoom()
+            # Half a percent of slack, so a step always changes the label.
+            if step > 0:
+                return next((i for i, z in enumerate(ZOOM_LEVELS)
+                             if z > zoom + 0.005), None)
+            return next((i for i in reversed(range(len(ZOOM_LEVELS)))
+                         if ZOOM_LEVELS[i] < zoom - 0.005), None)
+        idx = self._zoom_idx + step
+        return idx if 0 <= idx < len(ZOOM_LEVELS) else None
+
     def _render(self):
-        zoom = ZOOM_LEVELS[self._zoom_idx]
-        width = int(BASE_WIDTH * zoom)
-        pixmap = self._renderer.render_page(self._page_index, width)
+        zoom = self._zoom()
+        pixmap = self._renderer.render_page(self._page_index, round(BASE_WIDTH * zoom))
         self._image_label.setPixmap(pixmap)
-        self._zoom_label.setText(f"{int(zoom * 100)}%")
-        self._zoom_out_btn.setEnabled(self._zoom_idx > 0)
-        self._zoom_in_btn.setEnabled(self._zoom_idx < len(ZOOM_LEVELS) - 1)
+        self._zoom_label.setText(f"{round(zoom * 100)}%")
+        self._zoom_out_btn.setEnabled(self._next_zoom_idx(-1) is not None)
+        self._zoom_in_btn.setEnabled(self._next_zoom_idx(1) is not None)
+        self._fit_btn.setChecked(self._fit)
+
+    def _step_zoom(self, step: int):
+        idx = self._next_zoom_idx(step)
+        if idx is not None:
+            self._zoom_idx = idx
+            self._fit = False
+            self._render()
 
     def _zoom_in(self):
-        if self._zoom_idx < len(ZOOM_LEVELS) - 1:
-            self._zoom_idx += 1
-            self._render()
+        self._step_zoom(1)
 
     def _zoom_out(self):
-        if self._zoom_idx > 0:
-            self._zoom_idx -= 1
-            self._render()
+        self._step_zoom(-1)
 
     def _zoom_reset(self):
         self._zoom_idx = ZOOM_LEVELS.index(1.0)
+        self._fit = False
         self._render()
+
+    def _set_fit(self, on: bool):
+        """Fit the page to the window, or go back to the zoom used before."""
+        self._fit = on
+        self._render()
+
+    def _refit(self):
+        if self._fit and self._image_label.pixmap().width() != self._fit_width():
+            self._render()
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.BackButton:
@@ -288,11 +356,21 @@ class PreviewDialog(QDialog):
             super().wheelEvent(event)
 
     def eventFilter(self, obj, event):
-        if obj is self._scroll.viewport():
+        if (obj is self._page_input
+                and event.type() == QEvent.Type.ShortcutOverride
+                and event.text() in ZOOM_IN_KEYS + ZOOM_OUT_KEYS):
+            # The field would claim the key as typed text, though it's never
+            # part of a page number. Leave it to the zoom shortcut.
+            event.ignore()
+            return True
+        elif obj is self._scroll.viewport():
             if event.type() == QEvent.Type.NativeGesture:
                 if event.gestureType() == Qt.NativeGestureType.ZoomNativeGesture:
                     self._handle_pinch(event.value())
                     return True
+            elif event.type() == QEvent.Type.Resize:
+                if self._fit and not self._refit_timer.isActive():
+                    self._refit_timer.start()
             elif event.type() == QEvent.Type.Wheel:
                 return self._handle_wheel(event)
             elif event.type() in (

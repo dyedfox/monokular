@@ -377,6 +377,11 @@
             <translation>איפוס</translation>
         </message>
         <message>
+            <location filename="../app/preview_dialog.py" line="117" />
+            <source>Fit to window</source>
+            <translation>התאמה לחלון</translation>
+        </message>
+        <message>
             <location filename="../app/preview_dialog.py" line="115" />
             <source>Rotate left  ([)</source>
             <translation>סיבוב שמאלה  ([)</translation>

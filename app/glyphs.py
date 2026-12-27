@@ -19,6 +19,7 @@ GLYPHS: dict[str, int] = {
     "rotate-right": 0xF0467,  # rotate_right
     "zoom-out":     0xF06EC,  # magnify_minus_outline
     "zoom-in":      0xF06ED,  # magnify_plus_outline
+    "zoom-fit":     0xF0EF6,  # fit_to_page_outline
     "go-previous":  0xF0141,  # chevron_left
     "go-next":      0xF0142,  # chevron_right
     "go-top":       0xF005D,  # arrow_up
@@ -49,9 +50,11 @@ class _GlyphEngine(QIconEngine):
         self._fixed_color = color
         self._role = role
 
-    def _color(self, mode: QIcon.Mode) -> QColor:
+    def _color(self, mode: QIcon.Mode, state: QIcon.State) -> QColor:
         if mode == QIcon.Mode.Disabled:
             return QApplication.palette().color(QPalette.ColorGroup.Disabled, self._role)
+        if state == QIcon.State.On:  # a toggled-on button: use the accent color
+            return QApplication.palette().color(QPalette.ColorGroup.Normal, QPalette.ColorRole.Highlight)
         if self._fixed_color is not None:
             return self._fixed_color
         return QApplication.palette().color(QPalette.ColorGroup.Normal, self._role)
@@ -73,7 +76,7 @@ class _GlyphEngine(QIconEngine):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
         painter.setFont(font)
-        painter.setPen(self._color(mode))
+        painter.setPen(self._color(mode, state))
         painter.drawText(origin, self._char)
         painter.restore()
 
