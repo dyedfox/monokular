@@ -20,6 +20,8 @@ GLYPHS: dict[str, int] = {
     "zoom-out":     0xF06EC,  # magnify_minus_outline
     "zoom-in":      0xF06ED,  # magnify_plus_outline
     "zoom-fit":     0xF0EF6,  # fit_to_page_outline
+    "mode-select":  0xF0135,  # checkbox_marked_outline
+    "mode-view":    0xF06D0,  # eye_outline
     "go-previous":  0xF0141,  # chevron_left
     "go-next":      0xF0142,  # chevron_right
     "go-top":       0xF005D,  # arrow_up

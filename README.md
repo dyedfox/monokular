@@ -34,7 +34,9 @@ Configure export format, quality, PPI, naming, and more.
 - Selectable page thumbnails in a responsive grid
 - Document info: file name and folder, page count and paper size, whether
   the PDF is text or scanned, and its metadata
-- Preview pages with zoom (Ctrl+Click or Preview button)
+- Two click modes, switched in the toolbar and remembered: **Select** (a click
+  selects a page) and **View** (a click opens its preview)
+- Preview pages with zoom (Ctrl+Click or Preview button work in both modes)
 - Fit the page to the preview window, and keep it fitted as the window resizes
 - Rotate pages in the preview or straight from the toolbar — the grid, the
   preview, and the exported file all follow

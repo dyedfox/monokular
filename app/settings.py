@@ -15,6 +15,7 @@ DEFAULTS = {
     "thumbnails/default_size": 180,
     "thumbnails/min_columns": 4,
     "preview/wheel_action": "scroll",  # "scroll", "zoom", "navigate"
+    "general/click_mode": "select",  # "select", "view"
     "general/remember_last_dir": True,
     "general/last_open_dir": "",
 }
