@@ -572,6 +572,39 @@
         </message>
     </context>
     <context>
+        <name>ShortcutsDialog</name>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="51" />
+            <source>Go to the bottom</source>
+            <translation>Idi na dno</translation>
+        </message>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="37" />
+            <source>Keyboard Shortcuts</source>
+            <translation>Tipkovni prečaci</translation>
+        </message>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="53" />
+            <source>Quit</source>
+            <translation>Izlaz</translation>
+        </message>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="58" />
+            <source>First page</source>
+            <translation>Prva stranica</translation>
+        </message>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="59" />
+            <source>Last page</source>
+            <translation>Posljednja stranica</translation>
+        </message>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="73" />
+            <source>Main window</source>
+            <translation>Glavni prozor</translation>
+        </message>
+    </context>
+    <context>
         <name>ThumbCard</name>
         <message>
             <location filename="../app/thumbnail_grid.py" line="50" />

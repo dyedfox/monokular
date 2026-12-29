@@ -14,6 +14,7 @@ from PyQt6.QtWidgets import (
 from app import glyphs
 from app.pdf_renderer import PdfRenderer
 from app.settings import restore_geometry, save_geometry
+from app.shortcuts_dialog import SHORTCUTS_KEY, ShortcutsDialog
 
 ZOOM_LEVELS = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0, 4.0]
 BASE_WIDTH = 900
@@ -217,6 +218,7 @@ class PreviewDialog(QDialog):
         QShortcut(QKeySequence(ROTATE_LEFT_KEY), self, self._rotate_left)
         QShortcut(QKeySequence(ROTATE_RIGHT_KEY), self, self._rotate_right)
         QShortcut(QKeySequence(RESET_KEY), self, self._zoom_reset)
+        QShortcut(QKeySequence(SHORTCUTS_KEY), self, self._show_shortcuts)
         for key, toggle in ((FIT_KEY, self._fit_btn.click),
                             (SELECT_KEY, self._select_cb.toggle)):
             # Holding a toggle's key down must not make it flicker.
@@ -228,6 +230,9 @@ class PreviewDialog(QDialog):
 
         self._render()
         self._update_nav()
+
+    def _show_shortcuts(self):
+        ShortcutsDialog(self).exec()
 
     def _make_title(self) -> str:
         return self.tr("Page {0} / {1} Preview").format(

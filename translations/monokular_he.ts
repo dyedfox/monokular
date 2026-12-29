@@ -569,6 +569,39 @@
         </message>
     </context>
     <context>
+        <name>ShortcutsDialog</name>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="51" />
+            <source>Go to the bottom</source>
+            <translation>מעבר לתחתית</translation>
+        </message>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="37" />
+            <source>Keyboard Shortcuts</source>
+            <translation>קיצורי מקלדת</translation>
+        </message>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="53" />
+            <source>Quit</source>
+            <translation>יציאה</translation>
+        </message>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="58" />
+            <source>First page</source>
+            <translation>העמוד הראשון</translation>
+        </message>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="59" />
+            <source>Last page</source>
+            <translation>העמוד האחרון</translation>
+        </message>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="73" />
+            <source>Main window</source>
+            <translation>החלון הראשי</translation>
+        </message>
+    </context>
+    <context>
         <name>ThumbCard</name>
         <message>
             <location filename="../app/thumbnail_grid.py" line="50" />

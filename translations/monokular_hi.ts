@@ -569,6 +569,39 @@
         </message>
     </context>
     <context>
+        <name>ShortcutsDialog</name>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="51" />
+            <source>Go to the bottom</source>
+            <translation>सबसे नीचे जाएँ</translation>
+        </message>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="37" />
+            <source>Keyboard Shortcuts</source>
+            <translation>कीबोर्ड शॉर्टकट</translation>
+        </message>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="53" />
+            <source>Quit</source>
+            <translation>बाहर निकलें</translation>
+        </message>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="58" />
+            <source>First page</source>
+            <translation>पहला पृष्ठ</translation>
+        </message>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="59" />
+            <source>Last page</source>
+            <translation>अंतिम पृष्ठ</translation>
+        </message>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="73" />
+            <source>Main window</source>
+            <translation>मुख्य विंडो</translation>
+        </message>
+    </context>
+    <context>
         <name>ThumbCard</name>
         <message>
             <location filename="../app/thumbnail_grid.py" line="50" />

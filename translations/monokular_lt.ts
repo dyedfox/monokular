@@ -572,6 +572,39 @@
         </message>
     </context>
     <context>
+        <name>ShortcutsDialog</name>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="51" />
+            <source>Go to the bottom</source>
+            <translation>Eiti į apačią</translation>
+        </message>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="37" />
+            <source>Keyboard Shortcuts</source>
+            <translation>Spartieji klavišai</translation>
+        </message>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="53" />
+            <source>Quit</source>
+            <translation>Išeiti</translation>
+        </message>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="58" />
+            <source>First page</source>
+            <translation>Pirmas puslapis</translation>
+        </message>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="59" />
+            <source>Last page</source>
+            <translation>Paskutinis puslapis</translation>
+        </message>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="73" />
+            <source>Main window</source>
+            <translation>Pagrindinis langas</translation>
+        </message>
+    </context>
+    <context>
         <name>ThumbCard</name>
         <message>
             <location filename="../app/thumbnail_grid.py" line="50" />

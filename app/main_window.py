@@ -1,6 +1,6 @@
 import os
 
-from PyQt6.QtCore import QEvent, QSettings, QSize, Qt, QTimer
+from PyQt6.QtCore import QCoreApplication, QEvent, QSettings, QSize, Qt, QTimer
 from PyQt6.QtGui import QActionGroup, QIcon, QKeySequence, QShortcut
 from PyQt6.QtWidgets import (
     QFileDialog,
@@ -22,6 +22,7 @@ from app.pdf_renderer import PdfRenderer
 from app.preview_dialog import PreviewDialog
 from app.settings import Settings
 from app.settings_dialog import SettingsDialog
+from app.shortcuts_dialog import SHORTCUTS_KEY, ShortcutsDialog
 from app.thumbnail_grid import ThumbnailGrid
 from app.version import PROJECT_URL, __version__
 
@@ -157,8 +158,22 @@ class MainWindow(QMainWindow):
         settings_action = toolbar.addAction(self.tr("Settings"))
         settings_action.triggered.connect(self._open_settings)
 
+        self._shortcuts_action = toolbar.addAction(
+            QCoreApplication.translate("ShortcutsDialog", "Keyboard Shortcuts"))
+        self._shortcuts_action.triggered.connect(self._show_shortcuts)
+        _set_shortcut(self._shortcuts_action, SHORTCUTS_KEY)
+        # Shown on the button; the toolbar's overflow menu keeps the full name.
+        self._shortcuts_action.setIconText("\u2328")
+
         about_action = toolbar.addAction(self.tr("About"))
         about_action.triggered.connect(self._show_about)
+
+        for action, name in (
+            (settings_action, "settings"),
+            (self._shortcuts_action, "shortcuts"),
+            (about_action, "about"),
+        ):
+            glyphs.apply(action, name)
 
         # Central: stack with placeholder and grid
         self._stack = QStackedWidget()
@@ -372,6 +387,9 @@ class MainWindow(QMainWindow):
     def _show_info(self):
         if self._renderer:
             InfoDialog(pdf_info.collect(self._renderer), self).exec()
+
+    def _show_shortcuts(self):
+        ShortcutsDialog(self).exec()
 
     def _show_about(self):
         QMessageBox.about(

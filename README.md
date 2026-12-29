@@ -54,6 +54,8 @@ Configure export format, quality, PPI, naming, and more.
 
 ## Keyboard Shortcuts
 
+Press `F1`, or the keyboard button in the toolbar, to see them in the app.
+
 - `Ctrl+O` — Open a PDF
 - `Ctrl+E` — Export the selected pages
 - `Ctrl+A` / `Ctrl+Shift+A` — Select / deselect all pages
