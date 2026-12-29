@@ -54,6 +54,11 @@ Configure export format, quality, PPI, naming, and more.
 
 ## Keyboard Shortcuts
 
+- `Ctrl+O` — Open a PDF
+- `Ctrl+E` — Export the selected pages
+- `Ctrl+A` / `Ctrl+Shift+A` — Select / deselect all pages
+- `S` / `V` — Select mode / view mode
+- `Ctrl++` / `Ctrl+-` — Larger / smaller thumbnails
 - `Ctrl+Q` — Quit
 - `Ctrl+I` — Document info
 - `Ctrl+Click` — Preview a page
@@ -63,9 +68,12 @@ In the preview window:
 
 - `←` / `→` — Previous / next page
 - `[` / `]` — Rotate the page left / right
+- `F` — Fit the page to the window, or go back to the previous zoom
+- `S` — Select the page for export, or deselect it
 - `Wheel` — Scroll the page, zoom, or go to the previous / next page,
   as set in Settings
 - `+` / `-` — Zoom in / out (`=` works as `+`)
+- `Ctrl+0` — Reset the zoom to 100%
 - `Ctrl+Wheel` — Zoom
 - Drag with the left mouse button — Move a zoomed-in page around
 

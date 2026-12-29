@@ -419,3 +419,47 @@ def test_brackets_rotate_while_the_page_field_has_the_focus(
     d._page_input.setFocus()
     press(d, key, d._page_input)
     assert renderer.rotation(0) == angle
+
+
+@pytest.mark.parametrize("page", [0, 1])  # page 0 opens with the page field focused
+def test_f_toggles_fit(make_preview, page):
+    d = shown(make_preview("scroll", page=page))
+    press(d, "f")
+    assert d._fit and d._fit_btn.isChecked()
+    press(d, "f")
+    assert d._zoom_label.text() == "100%"
+
+
+@pytest.mark.parametrize("page", [0, 1])
+def test_s_toggles_the_selection_and_announces_it(make_preview, page):
+    d = shown(make_preview("scroll", page=page))
+    seen = []
+    d.selection_toggled.connect(lambda *args: seen.append(args))
+    press(d, "s")
+    assert d._select_cb.isChecked()
+    press(d, "s")
+    assert seen == [(page, True), (page, False)]
+
+
+def test_letter_keys_pass_the_page_field_on_a_cyrillic_layout(make_preview):
+    from PyQt6.QtCore import QEvent, Qt
+    from PyQt6.QtGui import QKeyEvent
+    from PyQt6.QtWidgets import QApplication
+    d = shown(make_preview("scroll"))
+    event = QKeyEvent(QEvent.Type.ShortcutOverride, Qt.Key.Key_F,
+                      Qt.KeyboardModifier.NoModifier, "а")
+    event.ignore()
+    QApplication.sendEvent(d._page_input, event)
+    assert not event.isAccepted()  # left to the shortcut
+
+
+@pytest.mark.parametrize("page", [0, 1])
+def test_ctrl_0_resets_the_zoom(make_preview, page):
+    from PyQt6.QtCore import Qt
+    from PyQt6.QtTest import QTest
+    d = shown(make_preview("scroll", page=page))
+    d._fit_btn.click()
+    QTest.keyClick(d.focusWidget() or d, Qt.Key.Key_0, Qt.KeyboardModifier.ControlModifier)
+    assert d._zoom_label.text() == "100%"
+    assert not d._fit
+    assert d._page_index == page

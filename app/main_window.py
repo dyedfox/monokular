@@ -26,6 +26,13 @@ from app.thumbnail_grid import ThumbnailGrid
 from app.version import PROJECT_URL, __version__
 
 
+def _set_shortcut(action, *keys: str):
+    """Give an action its shortcuts and name the first one in its tooltip."""
+    action.setShortcuts([QKeySequence(key) for key in keys])
+    native = action.shortcut().toString(QKeySequence.SequenceFormat.NativeText)
+    action.setToolTip(f"{action.toolTip()}  ({native})")
+
+
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -128,6 +135,18 @@ class MainWindow(QMainWindow):
         ):
             if glyphs.apply(action, name):
                 toolbar.setIconSize(QSize(20, 20))
+
+        for action, *keys in (
+            (open_action, "Ctrl+O"),
+            (self._export_action, "Ctrl+E"),
+            (self._select_all_action, "Ctrl+A"),
+            (self._deselect_action, "Ctrl+Shift+A"),
+            (self._select_mode_action, "S"),
+            (self._view_mode_action, "V"),
+            (self._zoom_in_action, "Ctrl++", "Ctrl+="),  # "=": "+" without Shift
+            (self._zoom_out_action, "Ctrl+-"),
+        ):
+            _set_shortcut(action, *keys)
 
         toolbar.addSeparator()
 
