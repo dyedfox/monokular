@@ -231,6 +231,10 @@ class PreviewDialog(QDialog):
         self._render()
         self._update_nav()
 
+        # Start on the page, not in the page field, which would take the
+        # arrow, Home and End keys for its text cursor.
+        self._scroll.setFocus()
+
     def _show_shortcuts(self):
         ShortcutsDialog(self).exec()
 
@@ -240,6 +244,9 @@ class PreviewDialog(QDialog):
         )
 
     def _update_nav(self):
+        if self._prev_btn.hasFocus() and self._page_index == 0:
+            # Disabling it would pass the focus on to the page field.
+            self._scroll.setFocus()
         self._prev_btn.setEnabled(self._page_index > 0)
         self._next_btn.setEnabled(self._page_index < self._page_count - 1)
         self._page_input.setText(str(self._page_index + 1))
@@ -277,7 +284,7 @@ class PreviewDialog(QDialog):
             self._update_nav()  # revert to the current page
             return
         self._go_to_page(page_num - 1)
-        self._page_input.clearFocus()
+        self._scroll.setFocus()
 
     def _rotate_left(self):
         self._rotate(-90)
