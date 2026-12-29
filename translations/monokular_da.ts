@@ -569,6 +569,39 @@
         </message>
     </context>
     <context>
+        <name>ShortcutsDialog</name>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="51" />
+            <source>Go to the bottom</source>
+            <translation>Gå til bunden</translation>
+        </message>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="37" />
+            <source>Keyboard Shortcuts</source>
+            <translation>Tastaturgenveje</translation>
+        </message>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="53" />
+            <source>Quit</source>
+            <translation>Afslut</translation>
+        </message>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="58" />
+            <source>First page</source>
+            <translation>Første side</translation>
+        </message>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="59" />
+            <source>Last page</source>
+            <translation>Sidste side</translation>
+        </message>
+        <message>
+            <location filename="../app/shortcuts_dialog.py" line="73" />
+            <source>Main window</source>
+            <translation>Hovedvindue</translation>
+        </message>
+    </context>
+    <context>
         <name>ThumbCard</name>
         <message>
             <location filename="../app/thumbnail_grid.py" line="50" />

@@ -207,3 +207,70 @@ def test_the_click_mode_is_remembered(window):
     assert again._grid.view_mode is True
     assert again._click_hint.text() == window._click_hint.text() != ""
     again.deleteLater()
+
+
+def keys(window, sequence):
+    from PyQt6.QtTest import QTest
+    from PyQt6.QtWidgets import QApplication
+
+    window.show()
+    window.activateWindow()
+    QApplication.processEvents()
+    QTest.keySequence(window, sequence)
+
+
+def test_ctrl_a_selects_all_and_ctrl_shift_a_deselects(window):
+    keys(window, "Ctrl+A")
+    assert window._grid.selected_indices() == [0, 1, 2]
+    keys(window, "Ctrl+Shift+A")
+    assert window._grid.selected_indices() == []
+
+
+def test_v_and_s_switch_the_click_mode(window):
+    keys(window, "V")
+    assert window._grid.view_mode is True
+    keys(window, "V")  # pressing it again stays in view mode
+    assert window._grid.view_mode is True
+    keys(window, "S")
+    assert window._grid.view_mode is False
+
+
+@pytest.mark.parametrize("key, step", [("Ctrl++", 1), ("Ctrl+=", 1), ("Ctrl+-", -1)])
+def test_ctrl_plus_and_minus_resize_thumbnails(window, key, step):
+    before = window._thumb_size_idx
+    keys(window, key)
+    assert window._thumb_size_idx == before + step
+
+
+def test_ctrl_e_exports_the_selection(window, monkeypatch):
+    from app.export_dialog import ExportDialog
+
+    opened = []
+    monkeypatch.setattr(ExportDialog, "exec", lambda self: opened.append(1))
+    select(window, 0)
+    keys(window, "Ctrl+E")
+    assert opened == [1]
+
+
+def test_ctrl_o_asks_for_a_file(window, monkeypatch):
+    from PyQt6.QtWidgets import QFileDialog
+
+    asked = []
+    monkeypatch.setattr(QFileDialog, "getOpenFileName",
+                        lambda *args: asked.append(1) or ("", ""))
+    keys(window, "Ctrl+O")
+    assert asked == [1]
+
+
+def test_no_two_shortcuts_in_the_main_window_clash(window):
+    from PyQt6.QtGui import QAction, QShortcut
+
+    found = [s.toString() for a in window.findChildren(QAction) for s in a.shortcuts()]
+    found += [s.key().toString() for s in window.findChildren(QShortcut)]
+    assert "Ctrl+Q" in found and "Ctrl+I" in found
+    assert len(found) == len(set(found))
+
+
+def test_tooltips_name_the_shortcut(window):
+    assert window._zoom_in_action.toolTip().endswith("(Ctrl++)")
+    assert window._export_action.toolTip().endswith("(Ctrl+E)")

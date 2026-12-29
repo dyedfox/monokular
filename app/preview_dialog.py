@@ -14,6 +14,7 @@ from PyQt6.QtWidgets import (
 from app import glyphs
 from app.pdf_renderer import PdfRenderer
 from app.settings import restore_geometry, save_geometry
+from app.shortcuts_dialog import SHORTCUTS_KEY, ShortcutsDialog
 
 ZOOM_LEVELS = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0, 4.0]
 BASE_WIDTH = 900
@@ -32,10 +33,18 @@ ZOOM_IN_KEYS = ["+", "="]
 ZOOM_OUT_KEYS = ["-"]
 ROTATE_LEFT_KEY = "["
 ROTATE_RIGHT_KEY = "]"
+FIT_KEY = "F"
+SELECT_KEY = "S"
+RESET_KEY = "Ctrl+0"
 
 # Shortcuts the page field must not claim as typed text; none of them is ever
 # part of a page number.
-PAGE_FIELD_PASSES = {*ZOOM_IN_KEYS, *ZOOM_OUT_KEYS, ROTATE_LEFT_KEY, ROTATE_RIGHT_KEY}
+# Key codes rather than text: on a Cyrillic layout, say, the F key types
+# another letter but Qt still reports (and matches shortcuts by) Key_F.
+PAGE_FIELD_PASSES = {
+    Qt.Key.Key_Plus, Qt.Key.Key_Equal, Qt.Key.Key_Minus,
+    Qt.Key.Key_BracketLeft, Qt.Key.Key_BracketRight, Qt.Key.Key_F, Qt.Key.Key_S,
+}
 
 #: Stored values for preview/wheel_action, in the order they are offered.
 WHEEL_ACTIONS = ["scroll", "zoom", "navigate"]
@@ -116,11 +125,12 @@ class PreviewDialog(QDialog):
         tb.addWidget(self._zoom_in_btn)
 
         reset_btn = QPushButton(self.tr("Reset"))
+        reset_btn.setToolTip(f"{reset_btn.text()}  ({RESET_KEY})")
         reset_btn.clicked.connect(self._zoom_reset)
         tb.addWidget(reset_btn)
 
         self._fit_btn = QPushButton("\u26f6")
-        self._fit_btn.setToolTip(self.tr("Fit to window"))
+        self._fit_btn.setToolTip(f"{self.tr('Fit to window')}  ({FIT_KEY})")
         self._fit_btn.setFixedWidth(32)
         self._fit_btn.setCheckable(True)
         self._fit_btn.clicked.connect(self._set_fit)
@@ -145,6 +155,7 @@ class PreviewDialog(QDialog):
 
         # Selection checkbox (top-right)
         self._select_cb = QCheckBox(self.tr("Select for export"))
+        self._select_cb.setToolTip(f"{self._select_cb.text()}  ({SELECT_KEY})")
         self._select_cb.setChecked(self._page_index in self._selected_indices)
         self._select_cb.toggled.connect(self._on_selection_toggled)
         tb.addWidget(self._select_cb)
@@ -206,6 +217,12 @@ class PreviewDialog(QDialog):
         QShortcut(QKeySequence(Qt.Key.Key_End), self, self._go_last)
         QShortcut(QKeySequence(ROTATE_LEFT_KEY), self, self._rotate_left)
         QShortcut(QKeySequence(ROTATE_RIGHT_KEY), self, self._rotate_right)
+        QShortcut(QKeySequence(RESET_KEY), self, self._zoom_reset)
+        QShortcut(QKeySequence(SHORTCUTS_KEY), self, self._show_shortcuts)
+        for key, toggle in ((FIT_KEY, self._fit_btn.click),
+                            (SELECT_KEY, self._select_cb.toggle)):
+            # Holding a toggle's key down must not make it flicker.
+            QShortcut(QKeySequence(key), self, toggle).setAutoRepeat(False)
         for key in ZOOM_IN_KEYS:
             QShortcut(QKeySequence(key), self, self._zoom_in)
         for key in ZOOM_OUT_KEYS:
@@ -214,12 +231,22 @@ class PreviewDialog(QDialog):
         self._render()
         self._update_nav()
 
+        # Start on the page, not in the page field, which would take the
+        # arrow, Home and End keys for its text cursor.
+        self._scroll.setFocus()
+
+    def _show_shortcuts(self):
+        ShortcutsDialog(self).exec()
+
     def _make_title(self) -> str:
         return self.tr("Page {0} / {1} Preview").format(
             self._page_index + 1, self._page_count
         )
 
     def _update_nav(self):
+        if self._prev_btn.hasFocus() and self._page_index == 0:
+            # Disabling it would pass the focus on to the page field.
+            self._scroll.setFocus()
         self._prev_btn.setEnabled(self._page_index > 0)
         self._next_btn.setEnabled(self._page_index < self._page_count - 1)
         self._page_input.setText(str(self._page_index + 1))
@@ -257,7 +284,7 @@ class PreviewDialog(QDialog):
             self._update_nav()  # revert to the current page
             return
         self._go_to_page(page_num - 1)
-        self._page_input.clearFocus()
+        self._scroll.setFocus()
 
     def _rotate_left(self):
         self._rotate(-90)
@@ -369,7 +396,7 @@ class PreviewDialog(QDialog):
     def eventFilter(self, obj, event):
         if (obj is self._page_input
                 and event.type() == QEvent.Type.ShortcutOverride
-                and event.text() in PAGE_FIELD_PASSES):
+                and event.key() in PAGE_FIELD_PASSES):
             # Leave the key to its shortcut.
             event.ignore()
             return True

@@ -22,6 +22,9 @@ GLYPHS: dict[str, int] = {
     "zoom-fit":     0xF0EF6,  # fit_to_page_outline
     "mode-select":  0xF0135,  # checkbox_marked_outline
     "mode-view":    0xF06D0,  # eye_outline
+    "settings":     0xF08BB,  # cog_outline
+    "about":        0xF0625,  # help_circle_outline
+    "shortcuts":    0xF097B,  # keyboard_outline
     "go-previous":  0xF0141,  # chevron_left
     "go-next":      0xF0142,  # chevron_right
     "go-top":       0xF005D,  # arrow_up
